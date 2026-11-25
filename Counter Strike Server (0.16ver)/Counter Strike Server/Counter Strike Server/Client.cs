@@ -803,6 +803,34 @@ namespace Counter_Strike_Server
         /// <param name="killerClient">Client who shoot the client</param>
         /// <param name="CheckScore">Check if the server can add a point to a team</param>
         /// <param name="sendHealth">Send health to all clients?</param>
+        /// <summary>
+        /// Last fall damage (one fall damage per second at most)
+        /// </summary>
+        private DateTime lastFallDamageTime = DateTime.MinValue;
+
+        /// <summary>
+        /// Apply the fall damage sent by the client (FALLDMG request, 1 to 100)
+        /// </summary>
+        public void ApplyFallDamage(string damageString)
+        {
+            if (party == null || isDead || !int.TryParse(damageString, out int damage))
+                return;
+            if (party.roundState == RoundState.WAIT_START)
+                return;
+            if ((DateTime.Now - lastFallDamageTime).TotalSeconds < 1)
+                return;
+            lastFallDamageTime = DateTime.Now;
+
+            if (damage <= 0)
+                return;
+            if (damage > 100)
+                damage = 100;
+
+            health -= damage;
+            //No killer: counted as a death only (like a death by the bomb)
+            CheckAfterDamage(null, false, true);
+        }
+
         public void CheckAfterDamage(Client killerClient, bool CheckScore, bool sendHealth)
         {
             Party currentParty = party;

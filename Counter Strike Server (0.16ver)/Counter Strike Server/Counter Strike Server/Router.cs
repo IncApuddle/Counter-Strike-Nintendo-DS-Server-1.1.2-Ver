@@ -59,6 +59,7 @@ namespace Counter_Strike_Server
             RELOADED = 42,
             STATUS = 43,
             DROPGUN = 44,
+            FALLDMG = 45,
         }
 
         /// <summary>
@@ -119,6 +120,11 @@ namespace Counter_Strike_Server
                 else if (requestData == (int)RequestType.GETBOMB)//Securised & Verified
                 {
                     client.GetBomb();
+                }
+                else if (requestData == (int)RequestType.FALLDMG)//Securised
+                {
+                    //Fall damage calculated by the client (FALLDMG;damage)
+                    client.ApplyFallDamage(tempDataSplit[1]);
                 }
                 else if (requestData == (int)RequestType.DROPGUN)//Securised & Verified
                 {

@@ -240,3 +240,7 @@ Object name: 'System.Net.Sockets.Socket'.)
    at Counter_Strike_Server.NetworkDataManager.CheckForClientData() 
 in E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\NetworkDataManager.cs:line 74
 
+ERROR [21.11.2026 22:54:00] UDP error: Wrong player positon    at Counter_Strike_Server.Client.SetPosition(String xPos, String yPos, String zPos, String angle, String cameraAngle) in E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\Client.cs:line 332
+   at Counter_Strike_Server.UdpManager.HandleDatagram(String text, IPEndPoint remote) in E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\UdpManager.cs:line 228
+   at Counter_Strike_Server.UdpManager.ReceiveLoop() in E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\UdpManager.cs:line 152
+
