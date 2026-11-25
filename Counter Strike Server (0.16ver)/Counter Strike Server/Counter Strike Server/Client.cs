@@ -827,8 +827,9 @@ namespace Counter_Strike_Server
                 damage = 100;
 
             health -= damage;
-            //No killer: counted as a death only (like a death by the bomb)
-            CheckAfterDamage(null, false, true);
+            //No killer: counted as a death only. CheckScore: respawn in
+            //Deathmatch/GunGame, end of the round if all the team is dead
+            CheckAfterDamage(null, true, true);
         }
 
         public void CheckAfterDamage(Client killerClient, bool CheckScore, bool sendHealth)
