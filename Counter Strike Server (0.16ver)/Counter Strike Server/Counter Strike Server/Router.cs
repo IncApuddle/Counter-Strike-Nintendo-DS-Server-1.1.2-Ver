@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 //
 // Copyright (c) 2021-2022, Fewnity - Grégory Machefer
 //
@@ -60,6 +60,7 @@ namespace Counter_Strike_Server
             STATUS = 43,
             DROPGUN = 44,
             FALLDMG = 45,
+            HOSTAGEPICK = 46,
         }
 
         /// <summary>
@@ -125,6 +126,13 @@ namespace Counter_Strike_Server
                 {
                     //Fall damage calculated by the client (FALLDMG;damage)
                     client.ApplyFallDamage(tempDataSplit[1]);
+                }
+                else if (requestData == (int)RequestType.HOSTAGEPICK)//Securised
+                {
+                    //The player held the Defuse button near a hostage (HOSTAGEPICK;index),
+                    //the party checks the team, the distance and the state
+                    if (dataLenght >= 2)
+                        client.party?.RequestHostagePickup(client, tempDataSplit[1]);
                 }
                 else if (requestData == (int)RequestType.DROPGUN)//Securised & Verified
                 {

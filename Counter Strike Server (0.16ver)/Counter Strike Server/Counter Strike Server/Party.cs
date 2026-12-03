@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 //
 // Copyright (c) 2021-2022, Fewnity - Grégory Machefer
 //
@@ -274,6 +274,7 @@ namespace Counter_Strike_Server
             communicator.SendMoney();
             communicator.SendPartyRound();
             SetBombForARandomPlayer();
+            ResetHostages();
 
             SetPlayerSpawns();
         }

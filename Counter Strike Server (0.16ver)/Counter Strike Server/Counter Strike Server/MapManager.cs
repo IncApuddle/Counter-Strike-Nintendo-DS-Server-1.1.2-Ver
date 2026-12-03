@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 //
 // Copyright (c) 2021-2022, Fewnity - Grégory Machefer
 //
@@ -26,6 +26,18 @@ namespace Counter_Strike_Server
                     return data.mapType;
             }
             return MapType.OTHER;
+        }
+
+        /// <summary>
+        /// Map whose data (walls, waypoints, physics) is used by a map: a copy
+        /// of a map (DUST2_HOSTAGE) uses the data of the original map (same as
+        /// MapDataOf() in the game)
+        /// </summary>
+        public static mapEnum DataMap(mapEnum map)
+        {
+            if (map == mapEnum.DUST2_HOSTAGE)
+                return mapEnum.DUST2;
+            return map;
         }
 
         /// <summary>
@@ -219,6 +231,48 @@ namespace Counter_Strike_Server
 
             newMap.terroristsSpawnsAngle = 0;
             newMap.counterTerroristsSpawnsAngle = 256;
+
+            allMaps.Add(newMap);
+
+            // Dust II Hostage (same as the game): Dust II with the spawns
+            // swapped, hostages at the bomb sites, rescue zone at the spawn of
+            // the counter-terrorists. The index must match the game.
+            newMap = new MapData();
+
+            newMap.mapId = mapEnum.DUST2_HOSTAGE;
+            newMap.mapType = MapType.HOSTAGE;
+
+            newMap.allTerroristsSpawns.Add(new Vector3(16, 0, -22));
+            newMap.allTerroristsSpawns.Add(new Vector3(19.5f, 0, -22));
+            newMap.allTerroristsSpawns.Add(new Vector3(23, 0, -22));
+            newMap.allTerroristsSpawns.Add(new Vector3(16, 0, -19.5f));
+            newMap.allTerroristsSpawns.Add(new Vector3(19.5f, 0, -19.5f));
+            newMap.allTerroristsSpawns.Add(new Vector3(23, 0, -19.5f));
+
+            newMap.allCounterTerroristsSpawns.Add(new Vector3(-3, 6.43f, 65));
+            newMap.allCounterTerroristsSpawns.Add(new Vector3(-6, 6.43f, 65));
+            newMap.allCounterTerroristsSpawns.Add(new Vector3(-9, 6.43f, 65));
+            newMap.allCounterTerroristsSpawns.Add(new Vector3(-3, 6.43f, 62.5f));
+            newMap.allCounterTerroristsSpawns.Add(new Vector3(-6, 6.43f, 62.5f));
+            newMap.allCounterTerroristsSpawns.Add(new Vector3(-9, 6.43f, 62.5f));
+
+            // The sites stay (bots walk around them), but there is no bomb
+            newMap.AllBombsTriggersCollisions.Add(SetBombZone(40.8f, -20.8f, 5, 5));
+            newMap.AllBombsTriggersCollisions.Add(SetBombZone(-28.03f, -27.07f, 4.46785f, 4.578236f));
+
+            newMap.terroristsSpawnsAngle = 256;
+            newMap.counterTerroristsSpawnsAngle = 0;
+
+            newMap.hostageSpawns.Add(new Vector3(41.02f, 5.6171f, -20.18f));
+            newMap.hostageAngles.Add(128);
+            newMap.hostageSpawns.Add(new Vector3(-27.17f, 3.2068f, -26.79f));
+            newMap.hostageAngles.Add(384);
+            newMap.rescueXMin = -10.5f;
+            newMap.rescueXMax = -0.5f;
+            newMap.rescueYMin = 5.4f;
+            newMap.rescueYMax = 8.5f;
+            newMap.rescueZMin = 59;
+            newMap.rescueZMax = 67.5f;
 
             allMaps.Add(newMap);
             newMap = new MapData();

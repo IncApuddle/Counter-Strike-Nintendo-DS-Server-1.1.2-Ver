@@ -65,7 +65,7 @@ namespace Counter_Strike_Server
         /// </summary>
         public static MapNav Get(mapEnum map)
         {
-            int index = (int)map;
+            int index = (int)MapManager.DataMap(map);
             if (index < 0 || index >= maps.Length)
                 return null;
             return maps[index];

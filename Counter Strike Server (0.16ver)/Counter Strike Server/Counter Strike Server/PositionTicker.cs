@@ -90,6 +90,9 @@ namespace Counter_Strike_Server
                     //player who dropped a gun can take it back later without moving)
                     party.CheckDroppedGunsPickup(clients);
 
+                    //Hostages: carrier killed or gone, rescue zone
+                    party.UpdateHostages();
+
                     if (moved.Count == 0)
                         continue;
 

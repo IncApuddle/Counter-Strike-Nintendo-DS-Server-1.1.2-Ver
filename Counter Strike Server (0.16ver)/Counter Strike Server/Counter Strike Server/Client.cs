@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 //
 // Copyright (c) 2021-2022, Fewnity - Grégory Machefer
 //
@@ -859,6 +859,9 @@ namespace Counter_Strike_Server
 
                 //Drop the primary gun (or the pistol) on the floor
                 party.DropGunOnDeath(this);
+
+                //Drop the hostage
+                party.DropHostageOnDeath(this);
 
                 if (killerClient != null)
                 {

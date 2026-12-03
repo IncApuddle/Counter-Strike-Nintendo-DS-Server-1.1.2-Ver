@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text;
 using System.Globalization;
 using System.Collections.Generic;
@@ -188,6 +188,7 @@ namespace Counter_Strike_Server
             client.party.communicator.SendPartyTimer();
             //Guns on the floor
             client.party.SendDroppedGunsTo(client);
+            client.party.SendHostagesTo(client);
             Call.Create("ENDUPDATE", client);
         }
 

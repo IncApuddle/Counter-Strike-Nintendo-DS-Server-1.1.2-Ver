@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 //
 // Copyright (c) 2008-2011, 2019, Antonio Niño Díaz
 // Copyright (c) 2021-2022, Fewnity - Grégory Machefer (I ported the physics engine for C# language)
@@ -444,9 +444,18 @@ namespace Counter_Strike_Server
             return false;
         }
 
+        /// <summary>
+        /// Map of the walls and stairs (a copy of a map uses the data of the
+        /// original map: Dust II Hostage uses Dust II)
+        /// </summary>
+        private static int PhysicsMap()
+        {
+            return (int)MapManager.DataMap((mapEnum)Globals.selectedMap);
+        }
+
         public void AddAllWalls()
         {
-            if(Globals.selectedMap == 0)
+            if(PhysicsMap() == 0)
             {
                 CreateWall(9.38846, -1.4, -8.007592, 35.77919, 1, 33.08558, 3, 0);
                 CreateWall(3.991, 0.285, 4.786, 2.423, 2.423, 2.423, 3, 1);
@@ -651,7 +660,7 @@ namespace Counter_Strike_Server
                 CreateWall(-2.28019, 2.288647, 25.35139, 2.052381, 6.477295, 1.62215, 4, 200);
                 CreateWall(-13.63971, 2.708109, -25.22188, 11.81, 2.43, 2.35, 2, 201);
             }
-            else if(Globals.selectedMap == 1)
+            else if(PhysicsMap() == 1)
             {
                 CreateWall(0, -1.5, 2, 22.7, 1, 22.7, 0, 0);
                 CreateWall(-0.002059221, 0.227705, 1.943192, 2.450016, 2.451308, 2.462128, 0, 1);
@@ -662,7 +671,7 @@ namespace Counter_Strike_Server
                 CreateWall(0, 3.77, -9.9, 22.7, 10, 1, 0, 6);
                 CreateWall(0, 3.77, 13.785, 22.7, 10, 1, 0, 7);
             }
-            else if(Globals.selectedMap == 2)
+            else if(PhysicsMap() == 2)
             {
                 CreateWall(9.38846, -1.4, -8.007592, 35.77919, 1, 33.08558, 3, 0);
                 CreateWall(3.991, 0.285, 4.786, 2.423, 2.423, 2.423, 3, 1);
@@ -769,7 +778,7 @@ namespace Counter_Strike_Server
                 CreateWall(56.639, 4.118, 26.56685, 1.222159, 0.4, 4.037703, 5, 102);
                 CreateWall(-2.28019, 2.288647, 25.35139, 2.052381, 6.477295, 1.62215, 4, 103);
             }
-            else if(Globals.selectedMap == 3)
+            else if(PhysicsMap() == 3)
             {
                 CreateWall(0, -1.5, 0.3719978, 35.8, 1, 60, 0, 0);
                 CreateWall(-16.44, 3.77, 0.3719978, 1, 10, 60, 0, 1);
@@ -859,7 +868,7 @@ namespace Counter_Strike_Server
                 CreateWall(-15.167, 0.8099999, 19.62, 2.09, 2.2, 2.03, 0, 85);
                 CreateWall(-12.415, 0.438, 22.515, 1.58, 1.6, 1.59, 0, 86);
             }
-            else if(Globals.selectedMap == 4)
+            else if(PhysicsMap() == 4)
             {
                 CreateWall(-0.1639996, -1.6, 0.3489971, 44, 1, 50, 0, 0);
                 CreateWall(-0.1639996, 0.76, -21.98, 42.6, 3.16, 2, 0, 1);
@@ -904,7 +913,7 @@ namespace Counter_Strike_Server
                 CreateWall(17.04, 0.521, -20.21, 1.7, 1, 1.68, 0, 40);
                 CreateWall(17.979, 1.539, -20.21, 0.2, 1, 1.68, 0, 41);
             }
-            else if(Globals.selectedMap == 5) // Fysnow (same as the game)
+            else if(PhysicsMap() == 5) // Fysnow (same as the game)
             {
                 CreateWall(-0.1639996, -1.6, 0.3489971, 62, 1, 62, 0, 0);
                 CreateWall(-0.1639996, 1.13, -28.53, 57, 7, 1, 0, 1);
@@ -988,7 +997,7 @@ namespace Counter_Strike_Server
                 CreateWall(0, 2.3, -30, 62, 20, 2, 0, 79);
                 CreateWall(0, 2.3, 30, 62, 20, 2, 0, 80);
             }
-            else if(Globals.selectedMap == 6) // Mirage (same as the game)
+            else if(PhysicsMap() == 6) // Mirage (same as the game)
             {
                 CreateWall(-12.42, -1.47, -14.61, 57.7, 1, 30.9, 2, 0);
                 CreateWall(22.3, 0.98, 61.10001, 14.7, 1, 11.6, 0, 1);
@@ -1208,7 +1217,7 @@ namespace Counter_Strike_Server
 
         public void AddAllStairs()
         {
-            if(Globals.selectedMap == 0)
+            if(PhysicsMap() == 0)
             {
                 CreateStairs(-1.257, 5.2, 8.419, 21.325, 0, 3.211, 2, 0);
                 CreateStairs(-1.252, -0.85, 3.576, 6.8, 0, 0.388, 1, 1);
@@ -1242,11 +1251,11 @@ namespace Counter_Strike_Server
                 CreateStairs(-22.7, -22.23, -27.867, -26.293, 6.457, 6.843, 3, 29);
                 CreateStairs(-23.845, -22.226, -26.263, -25.927, 6.052, 6.439, 0, 30);
             }
-            else if(Globals.selectedMap == 1)
+            else if(PhysicsMap() == 1)
             {
                 CreateStairs(-11.344, 11.336, -3.7246, -3.15, -0.071, 0.471, 0, 0);
             }
-            else if(Globals.selectedMap == 2)
+            else if(PhysicsMap() == 2)
             {
                 CreateStairs(-1.257, 5.2, 8.419, 21.325, 0, 3.211, 2, 0);
                 CreateStairs(5.3, 6.45, 21.313, 56.32, 3.24, 3.24, 1, 1);
@@ -1263,7 +1272,7 @@ namespace Counter_Strike_Server
                 CreateStairs(18.89, 24.98, -20.98, -19.1, 5.632, 5.632, 3, 12);
                 CreateStairs(-1.248, 11.659, 56.79, 66.49001, 3.227, 6.441, 1, 13);
             }
-            else if(Globals.selectedMap == 3)
+            else if(PhysicsMap() == 3)
             {
                 CreateStairs(-16.2, -13.593, -22.929, -16.86, -0.071, 4.013, 0, 0);
                 CreateStairs(13.602, 16.37, 17.217, 23.266, -0.071, 4.01, 2, 1);
@@ -1272,21 +1281,21 @@ namespace Counter_Strike_Server
                 CreateStairs(-15.324, -14.037, -1.96, 1.600002, -0.073, 0.358, 0, 4);
                 CreateStairs(13.981, 15.23, -1.940001, 1.6, -0.06, 0.3430001, 2, 5);
             }
-            else if(Globals.selectedMap == 4)
+            else if(PhysicsMap() == 4)
             {
                 CreateStairs(-18.233, -12.459, 19.726, 21.343, -0.073, 3.303, 1, 0);
                 CreateStairs(12.289, 18.039, -21.078, -19.386, -0.07300002, 3.281, 3, 1);
                 CreateStairs(-18.23, -12.492, -21.078, -19.386, -0.073, 3.277, 1, 2);
                 CreateStairs(12.25, 18.043, 19.73, 21.34, -0.07300002, 3.298, 3, 3);
             }
-            else if(Globals.selectedMap == 5) // Fysnow (same as the game)
+            else if(PhysicsMap() == 5) // Fysnow (same as the game)
             {
                 CreateStairs(13.065, 16.494, 25.289, 28.067, -0.073, 1.849, 1, 0);
                 CreateStairs(-16.55, -13.06, -28.057, -25.284, -0.07300002, 1.875, 3, 1);
                 CreateStairs(13.066, 16.43, -28.064, -25.279, -0.073, 1.836, 1, 2);
                 CreateStairs(-16.36, -13.073, 25.28, 28.064, -0.07300002, 1.851, 3, 3);
             }
-            else if(Globals.selectedMap == 6) // Mirage (same as the game)
+            else if(PhysicsMap() == 6) // Mirage (same as the game)
             {
                 CreateStairs(5.106994, 12.457, 21.51, 32.18, -0.023, 2.451, 2, 0);
                 CreateStairs(29.619, 34.407, 60.013, 63.259, 0, 2.59, 1, 1);

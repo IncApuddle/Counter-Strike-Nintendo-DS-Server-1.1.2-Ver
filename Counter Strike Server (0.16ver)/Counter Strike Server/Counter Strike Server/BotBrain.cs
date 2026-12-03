@@ -706,9 +706,14 @@ namespace Counter_Strike_Server
         /// <summary>
         /// Walk to the next waypoint of the path
         /// </summary>
+        /// <summary>
+        /// Walk speed (units per second), slower with a hostage (like the game)
+        /// </summary>
+        private float Speed => bot.party != null && bot.party.HostageCarriedBy(bot) != -1 ? SPEED_PER_SECOND * 0.8f : SPEED_PER_SECOND;
+
         private void Walk(BotNavData.MapNav nav, float deltaTime)
         {
-            float step = SPEED_PER_SECOND * deltaTime;
+            float step = Speed * deltaTime;
 
             while (step > 0 && path != null)
             {

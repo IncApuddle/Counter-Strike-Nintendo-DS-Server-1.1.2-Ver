@@ -262,6 +262,7 @@ namespace Counter_Strike_Server
             bombDropped = false;
             allGrenades.Clear();
             ClearDroppedGuns();
+            ResetHostages();
 
             foreach (Client client in allConnectedClients)
             {

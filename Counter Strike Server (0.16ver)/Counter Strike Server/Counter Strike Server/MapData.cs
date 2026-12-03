@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 //
 // Copyright (c) 2021-2022, Fewnity - Grégory Machefer
 //
@@ -19,7 +19,8 @@ namespace Counter_Strike_Server
         AIM_MAP = 3,
         B2000 = 4,
         FYSNOW = 5,
-        MIRAGE = 6
+        MIRAGE = 6,
+        DUST2_HOSTAGE = 7 // Dust II with hostages: data of Dust II, spawns swapped
     };
 
 
@@ -40,7 +41,7 @@ namespace Counter_Strike_Server
 
         public static int MapMinuts = 50; // Time of a map
 
-        public static List<int> MapsToGo = new List<int>{0,2,3,4,5,6};
+        public static List<int> MapsToGo = new List<int>{0,2,3,4,5,6,7};
 
         public static void ChengeMap()
         {
@@ -78,7 +79,7 @@ namespace Counter_Strike_Server
     {
         OTHER = 0,   //No objective (aim, fy, etc.)
         DEFUSE = 1,  //Bomb maps (de_)
-        HOSTAGE = 2  //Hostage maps (cs_), reserved for later
+        HOSTAGE = 2  //Hostage maps (cs_), see PartyHostages.cs
     };
 
     public class MapData
@@ -90,5 +91,10 @@ namespace Counter_Strike_Server
         public List<Vector3> allTerroristsSpawns = new List<Vector3>();
         public List<Vector3> allCounterTerroristsSpawns = new List<Vector3>();
         public List<BoxCollisions> AllBombsTriggersCollisions = new List<BoxCollisions>();
+
+        // Hostage maps (same as LoadAllHostages() in the game collisions.c)
+        public List<Vector3> hostageSpawns = new List<Vector3>(); // y: like the players
+        public List<int> hostageAngles = new List<int>();
+        public float rescueXMin, rescueXMax, rescueYMin, rescueYMax, rescueZMin, rescueZMax;
     }
 }

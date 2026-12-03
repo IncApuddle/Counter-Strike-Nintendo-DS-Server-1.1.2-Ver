@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 //
 // Copyright (c) 2021-2022, Fewnity - Grégory Machefer
 //
@@ -46,6 +46,7 @@ namespace Counter_Strike_Server
             COUNTER_TERRORISTS_WIN = 1,
             BOMB_PLANTED = 2,
             BOMB_DEFUSED = 3,
+            HOSTAGE_RESCUED = 4, // Hostage maps: counter-terrorists win
         };
 
         /// <summary>
@@ -184,8 +185,27 @@ namespace Counter_Strike_Server
                             {
                                 currentParty.partyTimer = currentParty.partyMode.endRoundWaitingTime;
                                 currentParty.roundState = RoundState.END_ROUND;
+                                //Hostage maps: the hostages are not rescued, the terrorists win
+                                if (!currentParty.bombSet && currentParty.IsHostageGame())
+                                {
+                                    currentParty.terroristsScore++;
+
+                                    if (currentParty.loseCountCounterTerrorists > 0)
+                                        currentParty.loseCountCounterTerrorists--;
+
+                                    if (currentParty.loseCountTerrorists < 4)
+                                        currentParty.loseCountTerrorists++;
+
+                                    currentParty.communicator.SendText(TextEnum.TERRORISTS_WIN);
+
+                                    currentParty.AddMoneyTo(currentParty.partyMode.winTheRoundBombMoney, TeamEnum.TERRORISTS);
+                                    if (currentParty.partyMode.noMoneyOnTimeEnd)
+                                        currentParty.AddMoneyTo(0, 0);
+                                    else
+                                        currentParty.AddMoneyTo(currentParty.partyMode.loseTheRoundMoney + currentParty.partyMode.loseIncrease * currentParty.loseCountCounterTerrorists, TeamEnum.COUNTERTERRORISTS);
+                                }
                                 //If the bomb is planted, make explode the bomb
-                                if (currentParty.bombSet)
+                                else if (currentParty.bombSet)
                                 {
                                     //For each players
                                     for (int i2 = 0; i2 < currentParty.allConnectedClients.Count; i2++)
@@ -269,6 +289,7 @@ namespace Counter_Strike_Server
                                 //Update players
                                 currentParty.SetPlayerSpawns();
                                 currentParty.SetBombForARandomPlayer();
+                                currentParty.ResetHostages();
                                 currentParty.ResetPlayers();
                                 currentParty.communicator.SendMoney();
                             }

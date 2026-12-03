@@ -65,7 +65,7 @@ namespace Counter_Strike_Server
         /// <returns>Distance (in ray direction units), float.MaxValue if no wall</returns>
         public static float NearestWall(mapEnum map, float ox, float oy, float oz, float dx, float dy, float dz)
         {
-            float[,] mapWalls = walls[(int)map];
+            float[,] mapWalls = walls[(int)MapManager.DataMap(map)];
             float nearest = float.MaxValue;
             if (mapWalls == null)
                 return nearest;

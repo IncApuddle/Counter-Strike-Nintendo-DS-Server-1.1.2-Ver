@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 3,
   "targets": {
     "net5.0": {
       "Newtonsoft.Json/13.0.1": {
@@ -52,23 +52,23 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Anonim\\.nuget\\packages\\": {},
-    "E:\\Programs\\VisualStudio\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+    "C:\\Users\\AnonimV2\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "E:\\Mine\\Counter-Strike-Nintendo-DS-main\\Counter-Strike-Nintendo-DS-Server-1.1.2\\Counter Strike Server\\Counter Strike Server\\Counter Strike Server.csproj",
+      "projectUniqueName": "D:\\Mine\\Counter-Strike-Nintendo-DS-main\\Counter-Strike-Nintendo-DS-Server-1.1.2\\Counter Strike Server\\Counter Strike Server\\Counter Strike Server.csproj",
       "projectName": "Counter Strike Server",
-      "projectPath": "E:\\Mine\\Counter-Strike-Nintendo-DS-main\\Counter-Strike-Nintendo-DS-Server-1.1.2\\Counter Strike Server\\Counter Strike Server\\Counter Strike Server.csproj",
-      "packagesPath": "C:\\Users\\Anonim\\.nuget\\packages\\",
-      "outputPath": "E:\\Mine\\Counter-Strike-Nintendo-DS-main\\Counter-Strike-Nintendo-DS-Server-1.1.2\\Counter Strike Server\\Counter Strike Server\\obj\\",
+      "projectPath": "D:\\Mine\\Counter-Strike-Nintendo-DS-main\\Counter-Strike-Nintendo-DS-Server-1.1.2\\Counter Strike Server\\Counter Strike Server\\Counter Strike Server.csproj",
+      "packagesPath": "C:\\Users\\AnonimV2\\.nuget\\packages\\",
+      "outputPath": "D:\\Mine\\Counter-Strike-Nintendo-DS-main\\Counter-Strike-Nintendo-DS-Server-1.1.2\\Counter Strike Server\\Counter Strike Server\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
-        "E:\\Programs\\VisualStudio\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\Anonim\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\AnonimV2\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -81,7 +81,6 @@
       },
       "frameworks": {
         "net5.0": {
-          "framework": "net5.0",
           "targetAlias": "net5.0",
           "projectReferences": {}
         }
@@ -94,13 +93,12 @@
       "restoreAuditProperties": {
         "enableAudit": "true",
         "auditLevel": "low",
-        "auditMode": "direct"
+        "auditMode": "all"
       },
-      "SdkAnalysisLevel": "11.0.100"
+      "SdkAnalysisLevel": "9.0.100"
     },
     "frameworks": {
       "net5.0": {
-        "framework": "net5.0",
         "targetAlias": "net5.0",
         "dependencies": {
           "Newtonsoft.Json": {
@@ -142,7 +140,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100\\RuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.100\\RuntimeIdentifierGraph.json"
       }
     }
   }

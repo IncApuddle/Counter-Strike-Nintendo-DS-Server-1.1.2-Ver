@@ -194,6 +194,8 @@ namespace Counter_Strike_Server
                 }
                 state.defuser = null;
                 state.bombPicker = null;
+                for (int i = 0; i < state.hostagePickers.Length; i++)
+                    state.hostagePickers[i] = null;
                 if (debugLog)
                     Print($"[bot] New round, terrorists plan: {state.strategy}" + (state.strategy == TerroristsStrategy.SPLIT ? $" (bomber to {(state.splitBomberSite == 0 ? "A" : "B")})" : ""));
             }
@@ -228,6 +230,9 @@ namespace Counter_Strike_Server
                 state.bombPicker = null;
             }
 
+            // Hostage maps: a counter-terrorist bot for each hostage on the floor
+            UpdateHostagePickers(party, state);
+
             // Forget closed parties
             if (partyStates.Count > PartyManager.allParties.Count)
             {
@@ -256,6 +261,46 @@ namespace Counter_Strike_Server
                     return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// The nearest free counter-terrorist bot goes to each hostage on the
+        /// floor (not the bots that carry a hostage or go to the other one)
+        /// </summary>
+        private static void UpdateHostagePickers(Party party, PartyBotState state)
+        {
+            bool active = party.IsHostageGame() && party.roundState == RoundState.PLAYING;
+            for (int i = 0; i < state.hostagePickers.Length; i++)
+            {
+                if (!active || !party.GetHostage(i, out int hostageState, out float x, out float y, out float z) || hostageState != Hostage.WAITING)
+                {
+                    state.hostagePickers[i] = null;
+                    continue;
+                }
+
+                Client picker = state.hostagePickers[i];
+                if (IsAvailableBot(party, picker, TeamEnum.COUNTERTERRORISTS) && party.HostageCarriedBy(picker) == -1)
+                    continue;
+
+                state.hostagePickers[i] = null;
+                Client nearest = null;
+                float nearestDistance = float.MaxValue;
+                foreach (Client client in party.allConnectedClients)
+                {
+                    if (!IsAvailableBot(party, client, TeamEnum.COUNTERTERRORISTS) || party.HostageCarriedBy(client) != -1)
+                        continue;
+                    if (Array.IndexOf(state.hostagePickers, client) != -1)
+                        continue; // Already going to the other hostage
+                    float dx = client.position.x / 4096f - x, dz = client.position.z / 4096f - z;
+                    float distance = dx * dx + dz * dz;
+                    if (distance < nearestDistance)
+                    {
+                        nearestDistance = distance;
+                        nearest = client;
+                    }
+                }
+                state.hostagePickers[i] = nearest;
+            }
         }
 
         private static bool IsAvailableBot(Party party, Client client, TeamEnum team)

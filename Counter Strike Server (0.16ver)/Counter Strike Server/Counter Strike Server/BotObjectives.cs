@@ -29,6 +29,7 @@ namespace Counter_Strike_Server
         public int splitBomberSite = 0; // Site of the bomber in the SPLIT plan (0 = A, 1 = B)
         public Client defuser = null;   // Counter-terrorist bot going to defuse the bomb
         public Client bombPicker = null; // Terrorist bot going to take the dropped bomb
+        public Client[] hostagePickers = new Client[2]; // Counter-terrorist bot going to each hostage
     }
 
     public partial class BotBrain
@@ -40,6 +41,8 @@ namespace Counter_Strike_Server
             PLANT,     // Go to a bomb site and plant the bomb
             DEFUSE,    // Go to the bomb and defuse it
             PICK_BOMB, // Go to the dropped bomb and take it
+            PICK_HOSTAGE, // Go to a hostage and pick it up
+            RESCUE,    // Carry the hostage to the rescue zone
         }
 
         private BotTask task = BotTask.NONE;
@@ -47,6 +50,10 @@ namespace Counter_Strike_Server
         private Vector3 approachPoint = null; // Point to walk to after the path (bomb, site center)
         private RoundState lastRoundState = RoundState.END;
         private bool hasBought = false;
+        private int hostageTarget = -1;   // Hostage of the PICK_HOSTAGE task
+
+        // Hold the Defuse button 2 s to pick up a hostage (game: hostage.c)
+        private const float HOSTAGE_PICK_TIME = 2f;
 
         // Times of the game (main.h): 210 and 600 frames
         private const float PLANT_TIME = 3.5f;
@@ -163,8 +170,25 @@ namespace Counter_Strike_Server
                 return BotTask.PICK_BOMB;
             if (bot.team == TeamEnum.COUNTERTERRORISTS && party.bombSet && state.defuser == bot)
                 return BotTask.DEFUSE;
+
+            // Hostage maps: carry the hostage, or go to the hostage of the bot
+            if (bot.team == TeamEnum.COUNTERTERRORISTS && party.IsHostageGame())
+            {
+                if (party.HostageCarriedBy(bot) != -1)
+                    return BotTask.RESCUE;
+                for (int i = 0; i < state.hostagePickers.Length; i++)
+                {
+                    if (state.hostagePickers[i] == bot)
+                    {
+                        wantedHostage = i;
+                        return BotTask.PICK_HOSTAGE;
+                    }
+                }
+            }
             return BotTask.NONE;
         }
+
+        private int wantedHostage = -1;
 
         private void CancelTask()
         {
@@ -184,12 +208,14 @@ namespace Counter_Strike_Server
         private bool UpdateObjective(Party party, BotNavData.MapNav nav, float deltaTime)
         {
             PartyBotState state = BotManager.GetPartyState(party);
+            wantedHostage = -1;
             BotTask wanted = GetWantedTask(party, state);
 
-            if (wanted != task)
+            if (wanted != task || (wanted == BotTask.PICK_HOSTAGE && wantedHostage != hostageTarget))
             {
                 // New objective: new path
                 task = wanted;
+                hostageTarget = wantedHostage;
                 actionTime = 0;
                 approachPoint = null;
                 ResetPath();
@@ -212,6 +238,13 @@ namespace Counter_Strike_Server
             else if (task == BotTask.DEFUSE)
             {
                 bot.DefuseBomb();
+            }
+            else if (task == BotTask.PICK_HOSTAGE)
+            {
+                // Then RESCUE (GetWantedTask)
+                party.BotPickHostage(bot, hostageTarget);
+                if (BotManager.debugLog)
+                    BotManager.Print($"[bot] {bot.name} picks up the hostage {hostageTarget}");
             }
             task = BotTask.NONE;
             ResetPath();
@@ -237,6 +270,25 @@ namespace Counter_Strike_Server
                 // Then walk to the center of the site if the waypoint is not in the zone
                 if (site >= 0 && site < nav.sites.Length)
                     approachPoint = new Vector3(nav.sites[site].x, 0, nav.sites[site].z);
+                return true;
+            }
+
+            if (task == BotTask.PICK_HOSTAGE)
+            {
+                if (!party.GetHostage(hostageTarget, out int state, out float hostageX, out float hostageY, out float hostageZ) || state != Hostage.WAITING)
+                    return false;
+                GoTo(nav, BotNavData.GetNearestWaypoint(nav, hostageX, hostageY, hostageZ));
+                approachPoint = new Vector3(hostageX, 0, hostageZ);
+                return true;
+            }
+
+            if (task == BotTask.RESCUE)
+            {
+                if (!party.GetRescueZoneCenter(out float zoneX, out float zoneY, out float zoneZ))
+                    return false;
+                GoTo(nav, BotNavData.GetNearestWaypoint(nav, zoneX, zoneY, zoneZ));
+                // Then to the center of the zone (the party checks the zone)
+                approachPoint = new Vector3(zoneX, 0, zoneZ);
                 return true;
             }
 
@@ -350,6 +402,15 @@ namespace Counter_Strike_Server
             {
                 bot.GetBomb();
             }
+            else if (task == BotTask.PICK_HOSTAGE)
+            {
+                if (party.CanBotPickHostage(bot, hostageTarget))
+                {
+                    actionTime = HOSTAGE_PICK_TIME;
+                    if (BotManager.debugLog)
+                        BotManager.Print($"[bot] {bot.name} picks up the hostage {hostageTarget}...");
+                }
+            }
         }
 
         /// <summary>
@@ -358,7 +419,7 @@ namespace Counter_Strike_Server
         /// <returns>True when the point is reached</returns>
         private bool WalkToApproachPoint(float deltaTime)
         {
-            float step = SPEED_PER_SECOND * deltaTime;
+            float step = Speed * deltaTime;
             float dx = approachPoint.x - x;
             float dz = approachPoint.z - z;
             float distance = MathF.Sqrt(dx * dx + dz * dz);
