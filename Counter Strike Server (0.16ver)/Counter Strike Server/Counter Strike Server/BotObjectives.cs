@@ -51,6 +51,10 @@ namespace Counter_Strike_Server
         private RoundState lastRoundState = RoundState.END;
         private bool hasBought = false;
         private int hostageTarget = -1;   // Hostage of the PICK_HOSTAGE task
+        // Hostage whose site the bot guards, chosen at random at the start of
+        // the round (the bots split up), and the round of this choice
+        private int guardedHostage = -1;
+        private int guardedRound = -1;
 
         // Hold the Defuse button 2 s to pick up a hostage (game: hostage.c)
         private const float HOSTAGE_PICK_TIME = 2f;
@@ -344,6 +348,35 @@ namespace Counter_Strike_Server
             // Bomb planted: everyone goes there (guard or retake)
             if (party.bombSet)
                 return GetNearestSite(nav, party.bombPosition.x / 4096f, party.bombPosition.z / 4096f);
+
+            // Hostage maps: the counter-terrorists who don't go to a hostage
+            // guard the site of a hostage on the floor, chosen at random at the
+            // start of the round (the bot of the hostage picks it up, see
+            // BotManager.UpdateHostagePickers). When this hostage is not on the
+            // floor anymore, the other one.
+            if (bot.team == TeamEnum.COUNTERTERRORISTS && party.IsHostageGame() && party.roundState == RoundState.PLAYING)
+            {
+                int round = party.terroristsScore + party.counterScore;
+                if (guardedRound != round)
+                {
+                    guardedRound = round;
+                    guardedHostage = -1;
+                }
+
+                List<int> waiting = new();
+                for (int i = 0; i < party.HostageCount(); i++)
+                    if (party.GetHostage(i, out int hostageState, out _, out _, out _) && hostageState == Hostage.WAITING)
+                        waiting.Add(i);
+
+                if (waiting.Count != 0)
+                {
+                    if (guardedHostage < 0)
+                        guardedHostage = waiting[random.Next(waiting.Count)];
+                    int target = waiting.Contains(guardedHostage) ? guardedHostage : waiting[0];
+                    party.GetHostage(target, out _, out float hostageX, out _, out float hostageZ);
+                    return GetNearestSite(nav, hostageX, hostageZ);
+                }
+            }
 
             // Terrorists follow the plan of the round
             if (bot.team == TeamEnum.TERRORISTS && party.roundState == RoundState.PLAYING)
