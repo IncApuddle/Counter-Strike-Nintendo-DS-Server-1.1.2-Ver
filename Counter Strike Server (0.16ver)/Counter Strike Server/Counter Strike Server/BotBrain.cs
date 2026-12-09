@@ -551,8 +551,11 @@ namespace Counter_Strike_Server
             // Shotguns: big spread
             if (gun.bulletCountPerShoot != 1)
             {
-                horizontalAngle += (random.Next(100) - 50) / 3f;
-                verticalAngle += (random.Next(100) - 50) / 3f;
+                // M3: spread reduced by a third (like the game, see
+                // pelletSpreadReduction in gun_data.c)
+                float spread = gun.name == "M3" ? 2f / 3f : 1f;
+                horizontalAngle += (random.Next(100) - 50) / 3f * spread;
+                verticalAngle += (random.Next(100) - 50) / 3f * spread;
             }
 
             float s = horizontalAngle / 512f * MathF.PI * 2f;
@@ -583,7 +586,7 @@ namespace Counter_Strike_Server
                 float px = client.position.x / 4096f, py = client.position.y / 4096f, pz = client.position.z / 4096f;
                 float hit = BotWalls.RayBox(x, eyeY, z, rayX, rayY, rayZ,
                                             px - PLAYER_HALF_WIDTH, py - PLAYER_HALF_HEIGHT, pz - PLAYER_HALF_WIDTH,
-                                            px + PLAYER_HALF_WIDTH, py + PLAYER_HALF_HEIGHT, pz + PLAYER_HALF_WIDTH);
+                                            px + PLAYER_HALF_WIDTH, py + PLAYER_HALF_HEIGHT + PLAYER_HITBOX_EXTRA_TOP, pz + PLAYER_HALF_WIDTH);
                 if (hit < 0)
                     continue;
 
@@ -605,8 +608,8 @@ namespace Counter_Strike_Server
                     // Head or legs?
                     float hitY = eyeY + rayY * playerDistance;
                     float heightOnPlayer = hitY - hitClient.position.y / 4096f;
-                    bool isHeadShot = heightOnPlayer >= 0.64f;
-                    bool isLegShot = !isHeadShot && heightOnPlayer <= 0.2f;
+                    bool isHeadShot = heightOnPlayer >= HEADSHOT_HEIGHT;
+                    bool isLegShot = !isHeadShot && heightOnPlayer <= LEGSHOT_HEIGHT;
 
                     float damageDistance = Math.Max(0, (playerDistance - 0.2f) * 50f);
                     bot.MakeHit(hitClient.id, isHeadShot, isLegShot, damageDistance);
@@ -625,6 +628,11 @@ namespace Counter_Strike_Server
         // Size of the players for the shots (like the game: 0.35 x 0.9 x 0.35)
         private const float PLAYER_HALF_WIDTH = 0.35f;
         private const float PLAYER_HALF_HEIGHT = 0.9f;
+        // Same as the game (source/collisions/collisions.h): the hitbox is
+        // higher by half a head, the head starts higher (the neck was a head)
+        private const float PLAYER_HITBOX_EXTRA_TOP = 0.13f;
+        private const float HEADSHOT_HEIGHT = 0.77f;
+        private const float LEGSHOT_HEIGHT = 0.2f;
 
         #endregion
 

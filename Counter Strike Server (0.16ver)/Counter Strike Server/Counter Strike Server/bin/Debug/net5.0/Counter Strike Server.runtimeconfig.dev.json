@@ -1,9 +1,13 @@
 {
   "runtimeOptions": {
     "additionalProbingPaths": [
-      "C:\\Users\\AnonimV2\\.dotnet\\store\\|arch|\\|tfm|",
-      "C:\\Users\\AnonimV2\\.nuget\\packages",
-      "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-    ]
+      "C:\\Users\\Anonim\\.dotnet\\store\\|arch|\\|tfm|",
+      "C:\\Users\\Anonim\\.nuget\\packages",
+      "E:\\Programs\\VisualStudio\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+    ],
+    "configProperties": {
+      "System.Reflection.Metadata.MetadataUpdater.IsSupported": true,
+      "System.StartupHookProvider.IsSupported": true
+    }
   }
 }

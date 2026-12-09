@@ -18,7 +18,8 @@
         "runtime": {
           "lib/netstandard2.0/Newtonsoft.Json.dll": {
             "assemblyVersion": "13.0.0.0",
-            "fileVersion": "13.0.1.25517"
+            "fileVersion": "13.0.1.25517",
+            "localPath": "Newtonsoft.Json.dll"
           }
         }
       }
