@@ -14,6 +14,12 @@ This is a restructured server of the original csds server code.
 - Install [Mono](https://www.mono-project.com/)
 - Run the **make.bat** in the project folder
 
+### For Android :
+- Install the .NET 8 SDK if you don’t have it yet.
+-In the server folder, run:
+(dotnet publish -c Release -r linux-arm64 --self-contained true -o publish_arm64)
+- Copy the `publish_arm64` folder to your phone—for example, into the "Downloads" folder.
+
 Note : To avoid coding collisions, path finding..., there is an Unity project to export code : https://github.com/IncApuddle/Counter-Strike-DS-Unity-Project-NewMaps-
 
 ## How to use :
@@ -31,6 +37,18 @@ Note : To avoid coding collisions, path finding..., there is an Unity project to
 - Execute **"systemctl daemon-reload"**, **"systemctl enable cs.server"** and **"systemctl start cs.server"**
 - To access to the server console, write **"tmux attach-session -t cs_server"**
 - To quit the console without stoping the server : Ctrl + b then d
+  
+### On Android :
+- Install Termux from F-Droid or GitHub. The version on Google Play is outdated and no longer receives updates.
+- In Termux:
+- 1) termux-setup-storage
+  2) pkg update && pkg upgrade -y
+  3) pkg install -y proot-distro
+  4) proot-distro install ubuntu
+- Then put files from Android to the build folder at Download/cs_ds/Serv/publish_arm64;
+the start.sh file at Download/cs_ds/Serv/.
+- cp /sdcard/Download/cs_ds/Serv/start.sh ~ && chmod +x ~/start.sh
+- And to start the server each time you need to type: ./start.sh
 
 Note : The used ip is automatically found by the server and showed in the console.
 
