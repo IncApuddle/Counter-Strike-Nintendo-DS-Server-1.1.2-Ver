@@ -1,0 +1,18 @@
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\bin\Debug\net8.0\Counter Strike Server_Net.exe
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\bin\Debug\net8.0\Counter Strike Server_Net.deps.json
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\bin\Debug\net8.0\Counter Strike Server_Net.runtimeconfig.json
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\bin\Debug\net8.0\Counter Strike Server_Net.runtimeconfig.dev.json
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\bin\Debug\net8.0\Counter Strike Server_Net.dll
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\bin\Debug\net8.0\Counter Strike Server_Net.pdb
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\bin\Debug\net8.0\Newtonsoft.Json.dll
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\obj\Debug\net8.0\Counter Strike Server_Net.csproj.AssemblyReference.cache
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\obj\Debug\net8.0\Counter Strike Server_Net.GeneratedMSBuildEditorConfig.editorconfig
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\obj\Debug\net8.0\Counter Strike Server_Net.AssemblyInfoInputs.cache
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\obj\Debug\net8.0\Counter Strike Server_Net.AssemblyInfo.cs
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\obj\Debug\net8.0\Counter Strike Server_Net.csproj.CoreCompileInputs.cache
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\obj\Debug\net8.0\Counter .47AA6E78.Up2Date
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\obj\Debug\net8.0\Counter Strike Server_Net.dll
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\obj\Debug\net8.0\refint\Counter Strike Server_Net.dll
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\obj\Debug\net8.0\Counter Strike Server_Net.pdb
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\obj\Debug\net8.0\Counter Strike Server_Net.genruntimeconfig.cache
+E:\Mine\Counter-Strike-Nintendo-DS-main\Counter-Strike-Nintendo-DS-Server-1.1.2\Counter Strike Server\Counter Strike Server\obj\Debug\net8.0\ref\Counter Strike Server_Net.dll

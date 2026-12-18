@@ -1,7 +1,7 @@
 {
   "version": 4,
   "targets": {
-    "net5.0": {
+    "net8.0": {
       "Newtonsoft.Json/13.0.1": {
         "type": "package",
         "compile": {
@@ -47,7 +47,7 @@
     }
   },
   "projectFileDependencyGroups": {
-    "net5.0": [
+    "net8.0": [
       "Newtonsoft.Json >= 13.0.1"
     ]
   },
@@ -58,9 +58,9 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "E:\\Mine\\Counter-Strike-Nintendo-DS-main\\Counter-Strike-Nintendo-DS-Server-1.1.2\\Counter Strike Server\\Counter Strike Server\\Counter Strike Server.csproj",
-      "projectName": "Counter Strike Server",
-      "projectPath": "E:\\Mine\\Counter-Strike-Nintendo-DS-main\\Counter-Strike-Nintendo-DS-Server-1.1.2\\Counter Strike Server\\Counter Strike Server\\Counter Strike Server.csproj",
+      "projectUniqueName": "E:\\Mine\\Counter-Strike-Nintendo-DS-main\\Counter-Strike-Nintendo-DS-Server-1.1.2\\Counter Strike Server\\Counter Strike Server\\Counter Strike Server_Net.csproj",
+      "projectName": "Counter Strike Server_Net",
+      "projectPath": "E:\\Mine\\Counter-Strike-Nintendo-DS-main\\Counter-Strike-Nintendo-DS-Server-1.1.2\\Counter Strike Server\\Counter Strike Server\\Counter Strike Server_Net.csproj",
       "packagesPath": "C:\\Users\\Anonim\\.nuget\\packages\\",
       "outputPath": "E:\\Mine\\Counter-Strike-Nintendo-DS-main\\Counter-Strike-Nintendo-DS-Server-1.1.2\\Counter Strike Server\\Counter Strike Server\\obj\\",
       "projectStyle": "PackageReference",
@@ -73,16 +73,16 @@
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
-        "net5.0"
+        "net8.0"
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
-        "net5.0": {
-          "framework": "net5.0",
-          "targetAlias": "net5.0",
+        "net8.0": {
+          "framework": "net8.0",
+          "targetAlias": "net8.0",
           "projectReferences": {}
         }
       },
@@ -99,9 +99,9 @@
       "SdkAnalysisLevel": "11.0.100"
     },
     "frameworks": {
-      "net5.0": {
-        "framework": "net5.0",
-        "targetAlias": "net5.0",
+      "net8.0": {
+        "framework": "net8.0",
+        "targetAlias": "net8.0",
         "dependencies": {
           "Newtonsoft.Json": {
             "target": "Package",
@@ -122,19 +122,19 @@
         "downloadDependencies": [
           {
             "name": "Microsoft.AspNetCore.App.Ref",
-            "version": "[5.0.0, 5.0.0]"
+            "version": "[8.0.34, 8.0.34]"
           },
           {
             "name": "Microsoft.NETCore.App.Host.win-x64",
-            "version": "[5.0.17, 5.0.17]"
+            "version": "[8.0.34, 8.0.34]"
           },
           {
             "name": "Microsoft.NETCore.App.Ref",
-            "version": "[5.0.0, 5.0.0]"
+            "version": "[8.0.34, 8.0.34]"
           },
           {
             "name": "Microsoft.WindowsDesktop.App.Ref",
-            "version": "[5.0.0, 5.0.0]"
+            "version": "[8.0.34, 8.0.34]"
           }
         ],
         "frameworkReferences": {
@@ -142,7 +142,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100\\RuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json"
       }
     }
   }
