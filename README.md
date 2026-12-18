@@ -45,7 +45,7 @@ Note : To avoid coding collisions, path finding..., there is an Unity project to
   2) pkg update && pkg upgrade -y
   3) pkg install -y proot-distro
   4) proot-distro install ubuntu
-- Then put files from Android to the build folder at Download/cs_ds/Serv/publish_arm64;
+- Then put files from Android to the build folder at Download/cs_ds/Serv/publish_arm64;<br/>
 the start.sh file at Download/cs_ds/Serv/.
 - cp /sdcard/Download/cs_ds/Serv/start.sh ~ && chmod +x ~/start.sh
 - And to start the server each time you need to type: ./start.sh
