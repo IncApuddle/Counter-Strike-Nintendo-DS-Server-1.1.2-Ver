@@ -40,18 +40,14 @@ namespace Counter_Strike_Server
             //Set server Ip
             string ServerIp = "";
 
-            //Create a socket to get the server ip
-            using (Socket socket = new (AddressFamily.InterNetwork, SocketType.Dgram, 0))
-            {
-                socket.Connect("8.8.8.8", 65530);
-                IPEndPoint endPoint = socket.LocalEndPoint as IPEndPoint;
-                ServerIp = endPoint.Address.ToString();
-                socket.Close();
-            }
+            //Get the server ip (only shown to the user, the server listens on all networks)
+            ServerIp = GetServerIp();
 
             //Create server
+            //Listen on all networks: works on Wi-Fi and mobile data, and
+            //doesn't break when the phone changes network
             int serverPort = 6003;
-            server = new TcpListener(IPAddress.Parse(ServerIp), serverPort);
+            server = new TcpListener(IPAddress.Any, serverPort);
 
             //int serverPort = 1080; //Android port
             //server = new TcpListener(IPAddress.Parse("192.168.43.1"), serverPort);//For android (change the ip)
@@ -119,6 +115,53 @@ namespace Counter_Strike_Server
         }
 
         /// <summary>
+        /// Find the local ip of the server (for the message at start).
+        /// Doesn't crash if there is no internet (Wi-Fi without internet on Android)
+        /// </summary>
+        static string GetServerIp()
+        {
+            //Address of the network used to go to the internet
+            try
+            {
+                using Socket socket = new(AddressFamily.InterNetwork, SocketType.Dgram, 0);
+                socket.Connect("8.8.8.8", 65530);
+                if (socket.LocalEndPoint is IPEndPoint endPoint && !endPoint.Address.Equals(IPAddress.Any))
+                    return endPoint.Address.ToString();
+            }
+            catch (Exception)
+            {
+            }
+
+            //No internet: take the address of a local network (Wi-Fi first)
+            try
+            {
+                string found = "";
+                foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up)
+                        continue;
+                    foreach (var addr in ni.GetIPProperties().UnicastAddresses)
+                    {
+                        if (addr.Address.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(addr.Address))
+                            continue;
+                        if (ni.Name.StartsWith("wlan"))
+                            return addr.Address.ToString();
+                        if (found == "")
+                            found = addr.Address.ToString();
+                    }
+                }
+                if (found != "")
+                    return found;
+            }
+            catch (Exception)
+            {
+            }
+
+            UserInterfaceManager.PrintError("Can't find the server ip, look at the Wi-Fi settings of the phone (the server still works)");
+            return "0.0.0.0";
+        }
+
+        /// <summary>
         /// Thread to check new client who want to join the server
         /// </summary>
         public static void CheckForNewClient()
@@ -126,14 +169,36 @@ namespace Counter_Strike_Server
             while (true)
             {
                 //Wait for a incoming client and accept it
-                TcpClient client = server.AcceptTcpClient();
+                TcpClient client;
+                try
+                {
+                    client = server.AcceptTcpClient();
+                }
+                catch (SocketException e)
+                {
+                    //The network changed or the listener broke (seen on Android):
+                    //restart the listener instead of crashing the server
+                    UserInterfaceManager.PrintError($"Accept error ({e.SocketErrorCode}), restarting the listener");
+                    Thread.Sleep(1000);
+                    try
+                    {
+                        server.Stop();
+                        server.Start();
+                    }
+                    catch (Exception e2)
+                    {
+                        UserInterfaceManager.PrintError($"Listener restart failed ({e2.Message})");
+                    }
+                    continue;
+                }
 
                 // Send small packets immediately (no Nagle's algorithm)
                 client.NoDelay = true;
                 // If a client doesn't read its data for 3 seconds, sending
                 // fails and the client is removed (instead of blocking the
                 // thread that sends data)
-                client.SendTimeout = 3000;
+                // (6 s: 3 before, too short for a server in an emulator)
+                client.SendTimeout = 6000;
 
                 //NetworkDataManager.PrintMessage($"COUNT {totalConnection}");
                 //Get client connections

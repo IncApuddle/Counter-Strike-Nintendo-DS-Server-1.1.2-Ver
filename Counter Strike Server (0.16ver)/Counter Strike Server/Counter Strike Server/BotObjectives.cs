@@ -30,6 +30,11 @@ namespace Counter_Strike_Server
         public Client defuser = null;   // Counter-terrorist bot going to defuse the bomb
         public Client bombPicker = null; // Terrorist bot going to take the dropped bomb
         public Client[] hostagePickers = new Client[2]; // Counter-terrorist bot going to each hostage
+        // Hostage carried: terrorist bot chasing the carrier of each hostage
+        // (the nearest one), and two random terrorist bots waiting in the
+        // rescue zone (like hostage.c of the game)
+        public Client[] hostageChasers = new Client[2];
+        public Client[] rescueAmbushers = new Client[2];
     }
 
     public partial class BotBrain
@@ -43,6 +48,8 @@ namespace Counter_Strike_Server
             PICK_BOMB, // Go to the dropped bomb and take it
             PICK_HOSTAGE, // Go to a hostage and pick it up
             RESCUE,    // Carry the hostage to the rescue zone
+            CHASE,     // Terrorist: chase the carrier of a hostage
+            AMBUSH,    // Terrorist: wait in the rescue zone (a hostage is carried)
         }
 
         private BotTask task = BotTask.NONE;
@@ -55,6 +62,16 @@ namespace Counter_Strike_Server
         // the round (the bots split up), and the round of this choice
         private int guardedHostage = -1;
         private int guardedRound = -1;
+
+        // CHASE: waypoint nearest to the carrier, updated every
+        // CHASE_UPDATE_TIME seconds (the carrier moves)
+        private int chaseWaypoint = -1;
+        private float chaseTimer = 0;
+        private const float CHASE_UPDATE_TIME = 0.5f;
+        // The waypoint changes only when the carrier is farther than this
+        // distance from it (between two waypoints, the nearest one changed
+        // again and again: the bot turned back and forth)
+        private const float CHASE_KEEP_DISTANCE = 5f;
 
         // Hold the Defuse button 2 s to pick up a hostage (game: hostage.c)
         private const float HOSTAGE_PICK_TIME = 2f;
@@ -189,6 +206,20 @@ namespace Counter_Strike_Server
                     }
                 }
             }
+
+            // Hostage carried: chase the carrier, or wait in the rescue zone
+            // (see BotManager.UpdateHostageHunters)
+            if (bot.team == TeamEnum.TERRORISTS && party.IsHostageGame())
+            {
+                int chased = Array.IndexOf(state.hostageChasers, bot);
+                if (chased != -1)
+                {
+                    wantedHostage = chased;
+                    return BotTask.CHASE;
+                }
+                if (Array.IndexOf(state.rescueAmbushers, bot) != -1)
+                    return BotTask.AMBUSH;
+            }
             return BotTask.NONE;
         }
 
@@ -215,14 +246,44 @@ namespace Counter_Strike_Server
             wantedHostage = -1;
             BotTask wanted = GetWantedTask(party, state);
 
-            if (wanted != task || (wanted == BotTask.PICK_HOSTAGE && wantedHostage != hostageTarget))
+            if (wanted != task || ((wanted == BotTask.PICK_HOSTAGE || wanted == BotTask.CHASE) && wantedHostage != hostageTarget))
             {
                 // New objective: new path
                 task = wanted;
                 hostageTarget = wantedHostage;
                 actionTime = 0;
                 approachPoint = null;
+                chaseWaypoint = -1;
+                chaseTimer = 0;
                 ResetPath();
+            }
+
+            // Chasing: new path when the carrier is nearer to an other waypoint
+            if (task == BotTask.CHASE)
+            {
+                chaseTimer -= deltaTime;
+                if (chaseTimer <= 0)
+                {
+                    chaseTimer = CHASE_UPDATE_TIME;
+                    // The path in progress is not interrupted (a new path
+                    // starts from the nearest waypoint, often behind the bot:
+                    // it turned back). The new waypoint is taken at the end of
+                    // the path (ChooseObjectivePath), or now if the bot waits.
+                    Client carrier = party.GetHostageCarrier(hostageTarget);
+                    if (carrier != null)
+                    {
+                        float carrierX = carrier.position.x / 4096f, carrierZ = carrier.position.z / 4096f;
+                        bool keep = false;
+                        if (chaseWaypoint >= 0 && chaseWaypoint < nav.waypoints.Length)
+                        {
+                            float dx = nav.waypoints[chaseWaypoint].x - carrierX;
+                            float dz = nav.waypoints[chaseWaypoint].z - carrierZ;
+                            keep = dx * dx + dz * dz <= CHASE_KEEP_DISTANCE * CHASE_KEEP_DISTANCE;
+                        }
+                        if (!keep)
+                            chaseWaypoint = BotNavData.GetNearestWaypoint(nav, carrierX, carrier.position.y / 4096f, carrierZ);
+                    }
+                }
             }
 
             if (actionTime <= 0)
@@ -296,6 +357,40 @@ namespace Counter_Strike_Server
                 return true;
             }
 
+            if (task == BotTask.CHASE)
+            {
+                Client carrier = party.GetHostageCarrier(hostageTarget);
+                if (carrier == null)
+                    return false;
+                if (chaseWaypoint < 0)
+                    chaseWaypoint = BotNavData.GetNearestWaypoint(nav, carrier.position.x / 4096f, carrier.position.y / 4096f, carrier.position.z / 4096f);
+                // Already there: wait (new path when the carrier moves, see
+                // UpdateObjective), looking at the carrier
+                if (IsAtWaypoint(nav, chaseWaypoint))
+                {
+                    FaceNearestCarrier(party);
+                    return true;
+                }
+                GoTo(nav, chaseWaypoint);
+                return true;
+            }
+
+            if (task == BotTask.AMBUSH)
+            {
+                if (!party.GetRescueZoneCenter(out float zoneX, out float zoneY, out float zoneZ))
+                    return false;
+                int waypoint = BotNavData.GetNearestWaypoint(nav, zoneX, zoneY, zoneZ);
+                // Already there: wait for the carrier, looking at him (he is in
+                // the field of view when he comes)
+                if (IsAtWaypoint(nav, waypoint))
+                {
+                    FaceNearestCarrier(party);
+                    return true;
+                }
+                GoTo(nav, waypoint);
+                return true;
+            }
+
             if (task == BotTask.DEFUSE || task == BotTask.PICK_BOMB)
             {
                 float bombX = party.bombPosition.x / 4096f;
@@ -307,6 +402,51 @@ namespace Counter_Strike_Server
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// The bot is really at this waypoint (distance). lastWaypoint isn't
+        /// enough: a bot whose path from this waypoint was interrupted still
+        /// had it, and it waited where it was, far from it.
+        /// </summary>
+        private bool IsAtWaypoint(BotNavData.MapNav nav, int waypoint)
+        {
+            if (waypoint < 0 || waypoint >= nav.waypoints.Length)
+                return false;
+            float dx = nav.waypoints[waypoint].x - x;
+            float dz = nav.waypoints[waypoint].z - z;
+            return dx * dx + dz * dz <= 1f;
+        }
+
+        /// <summary>
+        /// Waiting terrorist (CHASE, AMBUSH): look in the direction of the
+        /// nearest carrier of a hostage (before, the bot could wait with its
+        /// back to him and see him too late)
+        /// </summary>
+        private void FaceNearestCarrier(Party party)
+        {
+            Client nearest = null;
+            float nearestDistance = float.MaxValue;
+            for (int i = 0; i < party.HostageCount(); i++)
+            {
+                Client carrier = party.GetHostageCarrier(i);
+                if (carrier == null)
+                    continue;
+                float dx = carrier.position.x / 4096f - x, dz = carrier.position.z / 4096f - z;
+                float distance = dx * dx + dz * dz;
+                if (distance < nearestDistance)
+                {
+                    nearestDistance = distance;
+                    nearest = carrier;
+                }
+            }
+            if (nearest == null)
+                return;
+            int oldAngle = bot.angle;
+            LookAt(nearest.position.x / 4096f, nearest.position.z / 4096f);
+            // New angle: sent to the players (the bot turns)
+            if (bot.angle != oldAngle)
+                ApplyPosition();
         }
 
         /// <summary>

@@ -118,6 +118,7 @@ namespace Counter_Strike_Server
 
             int sequence = Interlocked.Increment(ref client.udpSendSequence);
             byte[] bytes = Encoding.ASCII.GetBytes("{S;" + sequence + "}" + packets);
+            client.udpLastSend = DateTime.Now;
             try
             {
                 udp.Send(bytes, bytes.Length, endPoint);
@@ -126,6 +127,17 @@ namespace Counter_Strike_Server
             {
                 // A lost datagram is not a problem
             }
+        }
+
+        /// <summary>
+        /// One datagram per second to the clients that use UDP, even when
+        /// nobody moves: the game checks that it receives the datagrams of
+        /// the server (if not, it uses TCP for the positions, see network.c)
+        /// </summary>
+        public static void SendHeartbeat(Client client)
+        {
+            if (CanUse(client) && (DateTime.Now - client.udpLastSend).TotalSeconds >= 1)
+                Send(client, "");
         }
 
         private static void ReceiveLoop()

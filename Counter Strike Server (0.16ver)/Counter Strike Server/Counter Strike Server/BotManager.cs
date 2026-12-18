@@ -232,6 +232,8 @@ namespace Counter_Strike_Server
 
             // Hostage maps: a counter-terrorist bot for each hostage on the floor
             UpdateHostagePickers(party, state);
+            // Hostage carried: terrorist bots chase the carriers / wait in the rescue zone
+            UpdateHostageHunters(party, state);
 
             // Forget closed parties
             if (partyStates.Count > PartyManager.allParties.Count)
@@ -300,6 +302,75 @@ namespace Counter_Strike_Server
                     }
                 }
                 state.hostagePickers[i] = nearest;
+            }
+        }
+
+        /// <summary>
+        /// Hostage carried: the nearest terrorist bot chases each carrier, two
+        /// random terrorist bots wait in the rescue zone (like hostage.c of the
+        /// game). Nothing carried anymore: normal behaviour.
+        /// </summary>
+        private static void UpdateHostageHunters(Party party, PartyBotState state)
+        {
+            bool active = party.IsHostageGame() && party.roundState == RoundState.PLAYING;
+            bool anyCarried = false;
+
+            for (int i = 0; i < state.hostageChasers.Length; i++)
+            {
+                Client carrier = active ? party.GetHostageCarrier(i) : null;
+                if (carrier == null)
+                {
+                    state.hostageChasers[i] = null;
+                    continue;
+                }
+                anyCarried = true;
+
+                if (IsAvailableBot(party, state.hostageChasers[i], TeamEnum.TERRORISTS))
+                    continue;
+
+                // The nearest terrorist bot (not chasing the other carrier, not waiting)
+                state.hostageChasers[i] = null;
+                float carrierX = carrier.position.x / 4096f, carrierZ = carrier.position.z / 4096f;
+                float nearestDistance = float.MaxValue;
+                foreach (Client client in party.allConnectedClients)
+                {
+                    if (!IsAvailableBot(party, client, TeamEnum.TERRORISTS))
+                        continue;
+                    if (Array.IndexOf(state.hostageChasers, client) != -1 || Array.IndexOf(state.rescueAmbushers, client) != -1)
+                        continue;
+                    float dx = client.position.x / 4096f - carrierX, dz = client.position.z / 4096f - carrierZ;
+                    float distance = dx * dx + dz * dz;
+                    if (distance < nearestDistance)
+                    {
+                        nearestDistance = distance;
+                        state.hostageChasers[i] = client;
+                    }
+                }
+            }
+
+            for (int k = 0; k < state.rescueAmbushers.Length; k++)
+            {
+                if (!anyCarried)
+                {
+                    state.rescueAmbushers[k] = null;
+                    continue;
+                }
+                Client ambusher = state.rescueAmbushers[k];
+                if (IsAvailableBot(party, ambusher, TeamEnum.TERRORISTS) && Array.IndexOf(state.hostageChasers, ambusher) == -1)
+                    continue;
+
+                state.rescueAmbushers[k] = null;
+                List<Client> candidates = new();
+                foreach (Client client in party.allConnectedClients)
+                {
+                    if (!IsAvailableBot(party, client, TeamEnum.TERRORISTS))
+                        continue;
+                    if (Array.IndexOf(state.hostageChasers, client) != -1 || Array.IndexOf(state.rescueAmbushers, client) != -1)
+                        continue;
+                    candidates.Add(client);
+                }
+                if (candidates.Count != 0)
+                    state.rescueAmbushers[k] = candidates[random.Next(candidates.Count)];
             }
         }
 

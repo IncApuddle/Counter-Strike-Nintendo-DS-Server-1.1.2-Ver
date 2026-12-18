@@ -33,7 +33,10 @@ namespace Counter_Strike_Server
         public const int ServerStatusCount = 2;
         public const int serverRefreshRate = 33; // Default : 33
         public const int maxConnection = 1000; // Default 1000
-        public const int TimeOutSeconds = 10; // Default 10
+        // Seconds without answer to the pings before removing a client.
+        // 10 before: a server in an emulator (Winlator) can stop a few
+        // seconds.
+        public const int TimeOutSeconds = 20;
         public const string SERVER_VERSION = "1.1.0";
         public static bool isOnLinux = false;
         // Enable this improve the security to avoid custom csds builds,
@@ -41,6 +44,11 @@ namespace Counter_Strike_Server
         public static bool ENABLE_SECURITY_KEY = false;
         public static bool ENABLE_CONSOLE_PRINT = false;
         public static bool ENABLE_LOGGING = true;
+        // Anti speed hack (emulator fast forward). Can kick players by error
+        // on a slow server (Winlator on Android: the server stops a few
+        // seconds, then the positions come all at once). Console: "disable
+        // speedhack".
+        public static bool ENABLE_SPEEDHACK_CHECK = true;
         public static ServerStatus serverStatus = ServerStatus.ONLINE;
         public static int botFillTo = 6; // Parties are filled with bots up to this number of players (0 = no bots), console: bot_fill
         public const int maxPlayerPerParty = 10;// 5 vs 5 (the game supports 10 players: MaxPlayer in main.h)

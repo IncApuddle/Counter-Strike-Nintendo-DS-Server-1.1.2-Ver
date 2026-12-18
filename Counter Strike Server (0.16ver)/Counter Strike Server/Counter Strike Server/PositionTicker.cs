@@ -93,6 +93,13 @@ namespace Counter_Strike_Server
                     //Hostages: carrier killed or gone, rescue zone
                     party.UpdateHostages();
 
+                    // UDP keep alive of the server (see UdpManager.SendHeartbeat)
+                    foreach (Client destination in clients)
+                    {
+                        if (!destination.removed)
+                            UdpManager.SendHeartbeat(destination);
+                    }
+
                     if (moved.Count == 0)
                         continue;
 

@@ -260,6 +260,11 @@ namespace Counter_Strike_Server
                     {
                         Settings.ENABLE_CONSOLE_PRINT = enable;
                     }
+                    else if (userInput[1] == "speedhack")
+                    {
+                        Settings.ENABLE_SPEEDHACK_CHECK = enable;
+                        Console.WriteLine($"Speed hack check: {(enable ? "enabled" : "disabled")}");
+                    }
                     else
                     {
                         throw new Exception("Wrong command argument");
@@ -394,6 +399,17 @@ namespace Counter_Strike_Server
         /// Print a message in the console
         /// </summary>
         /// <param name="data">Message</param>
+        /// <summary>
+        /// Print an important message (disconnections) even when the console
+        /// print is disabled, and write it in the log file (cs_log/cs_log.txt)
+        /// </summary>
+        public static void PrintImportant(string data)
+        {
+            Logger.LogErrorInFile(data);
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.WriteLine($"[{DateTime.Now}] - {data}");
+        }
+
         public static void PrintMessage(string data)
         {
             if (!Settings.ENABLE_CONSOLE_PRINT)

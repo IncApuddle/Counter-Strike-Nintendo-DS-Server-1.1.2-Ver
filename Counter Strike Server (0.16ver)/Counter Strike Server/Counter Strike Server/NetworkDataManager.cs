@@ -130,18 +130,20 @@ namespace Counter_Strike_Server
                                 } while (client.data.Contains('{') && client.data.Contains('}'));
                                 //While data contains a complet packet
                             }
-                            else if (client.currentClientTcp.Client.Poll(0, SelectMode.SelectRead))
+                            else if (client.currentClientTcp.Client.Poll(0, SelectMode.SelectRead) &&
+                                     IsConnectionClosed(client.currentClientTcp.Client))
                             {
                                 // Readable with no data = the client closed
                                 // the connection. Before, this was only seen
                                 // by the ping timeout (10 seconds).
                                 client.NeedRemoveConnection = true;
+                                client.removeReason = "closed by the client";
                             }
 
                             if (client.NeedRemoveConnection)
                             {
                                 int removedClientId = client.id;
-                                UserInterfaceManager.PrintMessage($"Client {removedClientId} disconnected");
+                                UserInterfaceManager.PrintImportant($"Client {removedClientId} disconnected ({client.removeReason})");
                                 client.RemoveClient(true);
 
                                 continue;
@@ -154,7 +156,7 @@ namespace Counter_Strike_Server
                                 int errorClientId = client.id;
                                 client.RemoveClient(true);
                                 UserInterfaceManager.PrintError($"Connection {errorClientId} blocked ({e.Message})\n{e.StackTrace.Replace("in ", "\nin ")}");
-                                UserInterfaceManager.PrintMessage($"Connection {errorClientId} blocked");
+                                UserInterfaceManager.PrintImportant($"Connection {errorClientId} blocked ({e.Message})");
                             }
                         }
                     }
@@ -206,6 +208,38 @@ namespace Counter_Strike_Server
         /// <summary>
         /// Thread for all clients to check if clients are still connected
         /// </summary>
+        /// <summary>
+        /// The socket is readable but has no data: closed by the client?
+        /// Checked by reading 0 bytes without removing them (Peek). Under
+        /// Wine (Winlator on Android), Poll() can say "readable" while the
+        /// connection is fine: the server disconnected the players.
+        /// </summary>
+        private static bool IsConnectionClosed(Socket socket)
+        {
+            bool blocking = socket.Blocking;
+            try
+            {
+                socket.Blocking = false;
+                byte[] buffer = new byte[1];
+                return socket.Receive(buffer, 0, 1, SocketFlags.Peek) == 0;
+            }
+            catch (SocketException e)
+            {
+                // No data yet: still connected
+                return e.SocketErrorCode != SocketError.WouldBlock;
+            }
+            finally
+            {
+                try
+                {
+                    socket.Blocking = blocking;
+                }
+                catch (Exception)
+                {
+                }
+            }
+        }
+
         public static void Ping()
         {
             while (true)
@@ -244,7 +278,7 @@ namespace Counter_Strike_Server
                                 int removedClientId = currentClient.id;
                                 currentClient.RemoveClient(true);
 
-                                UserInterfaceManager.PrintMessage($"Connection {removedClientId} blocked (Timeout)");
+                                UserInterfaceManager.PrintImportant($"Connection {removedClientId} blocked (Timeout)");
                             }
                             else if (currentClient.ping != -1)
                             {

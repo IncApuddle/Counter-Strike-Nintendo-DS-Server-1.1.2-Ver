@@ -2,7 +2,9 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net5.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- Server on a phone (Termux, Ubuntu): see the publish command for linux-arm64 in the instructions -->
+    <InvariantGlobalization>true</InvariantGlobalization>
     <RootNamespace>Counter_Strike_Server</RootNamespace>
   </PropertyGroup>
 

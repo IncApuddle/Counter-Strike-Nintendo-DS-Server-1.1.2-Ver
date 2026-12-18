@@ -24,6 +24,8 @@ namespace Counter_Strike_Server
         public string data;
         public string ip;
         public bool NeedRemoveConnection;
+        // Why the client is removed (shown in the console, cs_log.txt)
+        public string removeReason = "";
         public DateTime lastPing = DateTime.Now;
         public int ping = 0;
         public int sentKey = 0;
@@ -43,6 +45,7 @@ namespace Counter_Strike_Server
         public DateTime udpLastReceive = DateTime.MinValue;
         public int udpLastReceivedSequence = 0;
         public int udpSendSequence = 0;
+        public DateTime udpLastSend = DateTime.MinValue; // Last datagram sent to the client
         // The position changed since the last tick (see PositionTicker)
         public volatile bool positionChanged = false;
 
@@ -87,11 +90,12 @@ namespace Counter_Strike_Server
                 {
                     currentClientStream.Write(bytes, 0, bytes.Length);
                 }
-                catch (Exception)
+                catch (Exception e)
                 {
                     // The connection is broken (or the client doesn't read
                     // its data anymore, see SendTimeout)
                     NeedRemoveConnection = true;
+                    removeReason = "send failed: " + e.Message;
                 }
             }
         }
@@ -157,6 +161,8 @@ namespace Counter_Strike_Server
         /// </summary>
         private void CheckPositionPacketRate()
         {
+            if (!Settings.ENABLE_SPEEDHACK_CHECK)
+                return;
             positionCount++;
             double elapsed = (DateTime.Now - positionCountStart).TotalSeconds;
             if (elapsed < POSITION_COUNT_WINDOW)
@@ -177,6 +183,7 @@ namespace Counter_Strike_Server
                 {
                     communicator.SendError(NetworkDataManager.ErrorType.KickSpeedHack);
                     NeedRemoveConnection = true;
+                    removeReason = "speed hack (positions per second)";
                     BotManager.Print($"Player {name} kicked: game speed-up ({rate:0} positions/s instead of {MAX_POSITIONS_PER_SECOND})");
                 }
             }
@@ -299,7 +306,7 @@ namespace Counter_Strike_Server
                 float dx = (newPos.x - position.x) / 4096f;
                 float dz = (newPos.z - position.z) / 4096f;
                 float walked = MathF.Sqrt(dx * dx + dz * dz);
-                bool tooFast = walked > moveBudget && walked < 3000 / 4096f * 2;
+                bool tooFast = Settings.ENABLE_SPEEDHACK_CHECK && walked > moveBudget && walked < 3000 / 4096f * 2;
 
                 //Security check : check if the player is not moving too fast
                 if (tooFast)
@@ -311,6 +318,7 @@ namespace Counter_Strike_Server
                     {
                         communicator.SendError(NetworkDataManager.ErrorType.KickSpeedHack);
                         NeedRemoveConnection = true;
+                        removeReason = "speed hack (moved too fast)";
                         BotManager.Print($"Player {name} kicked: game speed-up (emulator fast forward)"); // Always shown
                     }
                     return;

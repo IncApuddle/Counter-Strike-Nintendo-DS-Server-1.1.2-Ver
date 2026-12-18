@@ -193,6 +193,19 @@ namespace Counter_Strike_Server
             }
         }
 
+        /// <summary>
+        /// Carrier of a hostage (null: not carried)
+        /// </summary>
+        public Client GetHostageCarrier(int index)
+        {
+            lock (hostagesLock)
+            {
+                if (index < 0 || index >= hostages.Count || hostages[index].state != Hostage.CARRIED)
+                    return null;
+                return hostages[index].carrier;
+            }
+        }
+
         public int HostageCount()
         {
             lock (hostagesLock)
